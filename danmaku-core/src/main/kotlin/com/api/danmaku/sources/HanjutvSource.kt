@@ -8,6 +8,8 @@ import com.api.danmaku.DanmakuPlatform
 import com.api.danmaku.DanmakuRange
 import com.api.danmaku.RawDanmakuComment
 import com.api.danmaku.encodeQueryComponent
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -143,8 +145,16 @@ class HanjutvSource(private val http: DanmakuHttpClient) : DanmakuSource {
         val key = keyword.trim()
         if (key.isEmpty()) return emptyList()
 
-        val s5List = runCatching { searchS5(key) }.getOrDefault(emptyList())
-        val tvList = runCatching { searchTvApi(key) }.getOrDefault(emptyList())
+        // 移动端(HXQ) 与 TV(ZTV) 双端点并行查询：互不依赖，避免串行叠加延迟
+        val (s5List, tvList) = coroutineScope {
+            val s5 = async {
+                runCatching { searchS5(key) }.getOrDefault(emptyList())
+            }
+            val tv = async {
+                runCatching { searchTvApi(key) }.getOrDefault(emptyList())
+            }
+            s5.await() to tv.await()
+        }
 
         val merged = mergeSearchCandidates(s5List, tvList)
         // 双端均无关键词命中时丢弃疑似推荐流结果

@@ -29,7 +29,8 @@ import java.util.concurrent.ConcurrentHashMap
 private suspend fun active(): Boolean = currentCoroutineContext().isActive
 
 private const val CACHE_TTL_MS = 15 * 60_000L
-private const val TV_SEARCH_BUDGET_MS = 7_000L
+/** 单个弹幕源的搜索预算：超时即丢弃该源，避免慢源/风控重试拖垮整体搜索耗时。 */
+private const val SEARCH_SOURCE_BUDGET_MS = 5_000L
 private const val TV_CANDIDATE_BUDGET_MS = 15_000L
 
 private class TtlLruCache<T>(private val maxSize: Int, private val ttlMs: Long = CACHE_TTL_MS) {
@@ -111,7 +112,10 @@ class DanmakuService(
             order.map { platform ->
                 async {
                     try {
-                        adapters[platform]?.search(clean) ?: emptyList()
+                        // 每个源独立限时：慢源（风控重试/多级降级）最多占用预算时长，超时结果丢弃
+                        withTimeoutOrNull(SEARCH_SOURCE_BUDGET_MS) {
+                            adapters[platform]?.search(clean) ?: emptyList()
+                        } ?: emptyList()
                     } catch (_: Exception) {
                         emptyList()
                     }
@@ -300,7 +304,7 @@ class DanmakuService(
             val jobs = order.map { platform ->
                 launch {
                     val event = try {
-                        val found = withTimeout(TV_SEARCH_BUDGET_MS) {
+                        val found = withTimeout(SEARCH_SOURCE_BUDGET_MS) {
                             adapters[platform]?.search(clean) ?: emptyList()
                         }
                         PlatformSearch(platform, found, false)

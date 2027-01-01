@@ -304,7 +304,9 @@ class MaiduiduiSource(private val http: DanmakuHttpClient) : DanmakuSource {
         private const val WEB_SEARCH_ORIGIN = "https://www.mddcloud.com.cn"
         private const val WEB_SEARCH_USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
-        private val SEARCH_EMPTY_RETRY_DELAYS_MS = longArrayOf(1000, 2500, 5000, 8000)
+        // JS 原版为空结果风控设计了 [1000, 2500, 5000, 8000] 四轮退避（合计 16.5s），
+        // 但该重试挂在默认搜索路径上会拖慢所有无埋堆堆资源的剧集搜索，这里压缩为一次快速重试。
+        private val SEARCH_EMPTY_RETRY_DELAYS_MS = longArrayOf(600)
         private const val WEB_SEARCH_COOLDOWN_MS = 90_000L
         private const val EPISODES_CACHE_TTL_MS = 30 * 60_000L
 

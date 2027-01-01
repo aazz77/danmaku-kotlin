@@ -43,7 +43,7 @@ class LetvSource(private val http: DanmakuHttpClient) : DanmakuSource {
             val res = http.request(
                 "https://so.le.com/s?$query",
                 DanmakuHttpOptions(
-                    timeoutMs = 15000,
+                    timeoutMs = 8000,
                     headers = mapOf(
                         "User-Agent" to BROWSER_UA,
                         "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",

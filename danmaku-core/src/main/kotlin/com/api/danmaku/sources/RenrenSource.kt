@@ -9,6 +9,8 @@ import com.api.danmaku.DanmakuRange
 import com.api.danmaku.RawDanmakuComment
 import com.api.danmaku.buildQueryString
 import com.api.danmaku.encodeQueryComponent
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -119,13 +121,28 @@ class RenrenSource(private val http: DanmakuHttpClient) : DanmakuSource {
     // ---------- 搜索 ----------
 
     override suspend fun search(keyword: String): List<DanmakuCandidate> {
-        for (strategy in listOf(
-            ::searchTv, ::searchMac, ::searchWin, ::searchWeb,
-        )) {
-            val result = try { strategy(keyword) } catch (_: Exception) { null } ?: continue
-            return result
+        // 四级策略（TV→MAC→WIN→WEB）并行发起，按优先级取首个非 null 结果；
+        // 原先串行降级在最坏情况下要叠加 4 次请求超时（约 20s）。
+        return coroutineScope {
+            val strategies: List<suspend (String) -> List<DanmakuCandidate>?> = listOf(
+                ::searchTv, ::searchMac, ::searchWin, ::searchWeb,
+            )
+            val deferreds = strategies.map { strategy ->
+                async {
+                    try { strategy(keyword) } catch (_: Exception) { null }
+                }
+            }
+            var found: List<DanmakuCandidate>? = null
+            for (deferred in deferreds) {
+                val result = try { deferred.await() } catch (_: Exception) { null }
+                if (result != null) {
+                    found = result
+                    break
+                }
+            }
+            deferreds.forEach { it.cancel() }
+            found ?: emptyList()
         }
-        return emptyList()
     }
 
     private fun normalizeRenrenItem(item: JSONObject): DanmakuCandidate {

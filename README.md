@@ -36,9 +36,9 @@ repositories {
 ```kotlin
 dependencies {
     // Android 项目
-    implementation("com.github.<你的GitHub用户名>.<仓库名>:danmaku:v1.0.1")
+    implementation("com.github.<你的GitHub用户名>.<仓库名>:danmaku:v1.0.2")
     // 纯 JVM 项目
-    // implementation("com.github.<你的GitHub用户名>.<仓库名>:danmaku-core:v1.0.1")
+    // implementation("com.github.<你的GitHub用户名>.<仓库名>:danmaku-core:v1.0.2")
 }
 ```
 
@@ -57,7 +57,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.api:danmaku:1.0.1")
+    implementation("com.api:danmaku:1.0.2")
 }
 ```
 
@@ -65,7 +65,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation(files("libs/danmaku-1.0.1.aar"))
+    implementation(files("libs/danmaku-1.0.2.aar"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.brotli:dec:0.1.2")
@@ -122,12 +122,12 @@ service.cancel()
 
 ```properties
 GROUP=com.api
-VERSION_NAME=1.0.1
+VERSION_NAME=1.0.2
 POM_GITHUB_USER=你的GitHub用户名
 POM_GITHUB_REPO=danmaku-kotlin
 ```
 
-`GROUP` / `VERSION_NAME` 决定 Maven 坐标（如 `com.api:danmaku:1.0.1`），JitPack 会忽略它们并自动替换成自己的坐标，但本地发布和 GitHub Packages 会使用它们。
+`GROUP` / `VERSION_NAME` 决定 Maven 坐标（如 `com.api:danmaku:1.0.2`），JitPack 会忽略它们并自动替换成自己的坐标，但本地发布和 GitHub Packages 会使用它们。
 
 ### 步骤 2：本地验证
 
@@ -135,7 +135,7 @@ POM_GITHUB_REPO=danmaku-kotlin
 ./gradlew clean :danmaku-core:test :danmaku-android:assembleRelease publishToMavenLocal
 ```
 
-成功后会在 `~/.m2/repository/com/api/danmaku/1.0.1/` 生成 `.aar`、`.pom`、`.module`。
+成功后会在 `~/.m2/repository/com/api/danmaku/1.0.2/` 生成 `.aar`、`.pom`、`.module`。
 
 ### 步骤 3：推送到 GitHub 仓库
 
@@ -163,16 +163,16 @@ gh repo create danmaku-kotlin --public --source=. --remote=origin --push
 ### 步骤 4：打 tag 触发 JitPack 发布
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
-打开 <https://jitpack.io/#你的用户名/danmaku-kotlin>，选择 `v1.0.1` 点 **Look up**，JitPack 会克隆仓库并执行 `./gradlew publishToMavenLocal`（首次约 1～3 分钟）。出现绿色对勾即发布成功，页面上会直接给出可复制的 Gradle 依赖坐标。
+打开 <https://jitpack.io/#你的用户名/danmaku-kotlin>，选择 `v1.0.2` 点 **Look up**，JitPack 会克隆仓库并执行 `./gradlew publishToMavenLocal`（首次约 1～3 分钟）。出现绿色对勾即发布成功，页面上会直接给出可复制的 Gradle 依赖坐标。
 
 验证产物是否可下载：
 
 ```bash
-curl -I https://jitpack.io/com/github/<你的用户名>/<仓库名>/danmaku/v1.0.1/danmaku-v1.0.1.aar
+curl -I https://jitpack.io/com/github/<你的用户名>/<仓库名>/danmaku/v1.0.2/danmaku-v1.0.2.aar
 ```
 
 ### 步骤 5：以后发新版本
